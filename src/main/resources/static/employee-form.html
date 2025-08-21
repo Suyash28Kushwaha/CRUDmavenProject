@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Management</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fa;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: scale(1.02);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: #444;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input, button {
+      padding: 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #007bff;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #employee-list {
+      margin-top: 20px;
+      padding: 20px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border-bottom: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background: #f0f0f0;
+    }
+
+    .message {
+      text-align: center;
+      margin: 10px 0;
+      font-weight: bold;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Employee Management System</h2>
+<div class="message" id="messageBox"></div>
+
+<div class="container">
+
+  <!-- Add Employee -->
+  <div class="card">
+    <h3>Add Employee</h3>
+    <form id="addEmployeeForm">
+      <input type="text" id="addFirstName" placeholder="First Name" required>
+      <input type="text" id="addLastName" placeholder="Last Name" required>
+      <input type="email" id="addEmail" placeholder="Email" required>
+      <input type="number" id="addSalary" placeholder="Salary" required>
+      <button type="submit">Add Employee</button>
+    </form>
+  </div>
+
+  <!-- Update Employee -->
+  <div class="card">
+    <h3>Update Employee</h3>
+    <form id="updateEmployeeForm">
+      <input type="number" id="updateId" placeholder="Employee ID" required>
+      <input type="text" id="updateFirstName" placeholder="First Name">
+      <input type="text" id="updateLastName" placeholder="Last Name">
+      <input type="email" id="updateEmail" placeholder="Email">
+      <input type="number" id="updateSalary" placeholder="Salary">
+      <button type="submit">Update Employee</button>
+    </form>
+  </div>
+
+  <!-- Delete Employee -->
+  <div class="card">
+    <h3>Delete Employee</h3>
+    <form id="deleteEmployeeForm">
+      <input type="number" id="deleteId" placeholder="Employee ID" required>
+      <button type="submit">Delete Employee</button>
+    </form>
+  </div>
+
+  <!-- Filter Employees -->
+  <div class="card">
+    <h3>Filter Employees by Salary</h3>
+    <form id="filterEmployeeForm">
+      <input type="number" id="minSalary" placeholder="Min Salary" required>
+      <input type="number" id="maxSalary" placeholder="Max Salary" required>
+      <button type="submit">Filter</button>
+    </form>
+  </div>
+</div>
+
+<!-- Employee List -->
+<div id="employee-list">
+  <h3>Employee Records</h3>
+  <table>
+    <thead>
+    <tr>
+      <th>ID</th><th>Name</th><th>Email</th><th>Salary</th>
+    </tr>
+    </thead>
+    <tbody id="employeeTableBody">
+    </tbody>
+  </table>
+</div>
+
+<script>
+  const API_URL = "http://localhost:8080/employee"; // adjust if needed
+  const msgBox = document.getElementById("messageBox");
+
+  // Helper: show messages
+  function showMessage(msg, color="green") {
+    msgBox.style.color = color;
+    msgBox.textContent = msg;
+    setTimeout(() => msgBox.textContent = "", 3000);
+  }
+
+  // Fetch and display employees
+  async function fetchEmployees() {
+    try {
+      const res = await fetch(API_URL + "/all");
+      const json = await res.json();
+      renderEmployees(json.data); // ApiResponseWrapper -> use json.data
+    } catch (err) {
+      showMessage("Error fetching employees", "red");
+    }
+  }
+
+  function renderEmployees(employees) {
+    const tbody = document.getElementById("employeeTableBody");
+    tbody.innerHTML = "";
+    employees.forEach(emp => {
+      const row = `<tr>
+          <td>${emp.id}</td>
+          <td>${emp.firstName} ${emp.lastName}</td>
+          <td>${emp.email}</td>
+          <td>${emp.salary}</td>
+        </tr>`;
+      tbody.innerHTML += row;
+    });
+  }
+
+  // Add Employee
+  document.getElementById("addEmployeeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const employee = {
+      firstName: document.getElementById("addFirstName").value,
+      lastName: document.getElementById("addLastName").value,
+      email: document.getElementById("addEmail").value,
+      salary: parseFloat(document.getElementById("addSalary").value)
+    };
+    try {
+      const res = await fetch(API_URL + "/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(employee)
+      });
+      const json = await res.json();
+      showMessage(json.message);
+      fetchEmployees();
+      e.target.reset();
+    } catch (err) {
+      showMessage("Error adding employee", "red");
+    }
+  });
+
+  // Update Employee
+  document.getElementById("updateEmployeeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("updateId").value;
+    const employee = {
+      firstName: document.getElementById("updateFirstName").value,
+      lastName: document.getElementById("updateLastName").value,
+      email: document.getElementById("updateEmail").value,
+      salary: parseFloat(document.getElementById("updateSalary").value)
+    };
+    try {
+      const res = await fetch(API_URL + "/update/" + id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(employee)
+      });
+      const json = await res.json();
+      showMessage(json.message);
+      fetchEmployees();
+      e.target.reset();
+    } catch (err) {
+      showMessage("Error updating employee", "red");
+    }
+  });
+
+  // Delete Employee
+  document.getElementById("deleteEmployeeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("deleteId").value;
+    try {
+      const res = await fetch(API_URL + "/delete/" + id, { method: "DELETE" });
+      const json = await res.json();
+      showMessage(json.message);
+      fetchEmployees();
+      e.target.reset();
+    } catch (err) {
+      showMessage("Error deleting employee", "red");
+    }
+  });
+
+  // Filter Employees
+  document.getElementById("filterEmployeeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const min = document.getElementById("minSalary").value;
+    const max = document.getElementById("maxSalary").value;
+    try {
+      const res = await fetch(`${API_URL}/salary-range?minSalary=${min}&maxSalary=${max}`);
+      const json = await res.json();
+      showMessage(json.message);
+      renderEmployees(json.data);
+    } catch (err) {
+      showMessage("Error filtering employees", "red");
+    }
+  });
+
+  // Load employees on page load
+  fetchEmployees();
+</script>
+</body>
+</html>

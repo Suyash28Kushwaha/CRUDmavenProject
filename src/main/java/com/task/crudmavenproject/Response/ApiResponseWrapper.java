@@ -1,0 +1,23 @@
+package com.task.crudmavenproject.Response;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ApiResponseWrapper<T> {
+    private boolean success;
+    private String message;
+    private T data;
+
+    // Factory methods for success and failure
+    public static <T> ApiResponseWrapper<T> success(String message, T data) {
+        return new ApiResponseWrapper<>(true, message, data);
+    }
+
+    public static <T> ApiResponseWrapper<T> failure(String message) {
+        return new ApiResponseWrapper<>(false, message, null);
+    }
+}
