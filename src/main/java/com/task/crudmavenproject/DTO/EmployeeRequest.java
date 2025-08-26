@@ -7,10 +7,10 @@ import jakarta.validation.constraints.Size;
 
 @Schema(name = "EmployeeRequest", description = "Payload for creating/updating an employee")
 public record EmployeeRequest(
-        @NotBlank @Size(max = 50) @Schema(example = "Ada")
+        @NotBlank @Size(max = 50) @Schema(example = "Suyash")
         String firstName,
-        @NotBlank @Size(max = 50) @Schema(example = "Lovelace")
+        @NotBlank @Size(max = 50) @Schema(example = "Kushwaha")
         String lastName,
-        @NotBlank @Email @Size(max = 120) @Schema(example = "ada@example.com")
+        @NotBlank @Email @Size(max = 120) @Schema(example = "suyash@example.com")
         String email
 ) {}
